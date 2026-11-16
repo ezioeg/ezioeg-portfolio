@@ -1,5 +1,65 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
 
+const { lang = "es" } = Astro.props;
+const content =
+    lang === "en"
+        ? {
+              title: "Work experience",
+              learnMore: "Learn more",
+              jobs: [
+                  {
+                      period: "March 2022 – November 2024",
+                      description:
+                          "I implemented features such as maps, geolocation, optimal routing, photo capture, and direct calls to improve delivery operations. I managed data persistence with SQLite and online/offline synchronization. I refactored the project architecture and optimized performance using MobX, hooks, and libraries.",
+                      achievement:
+                          "✔️ Reduced production errors from 22% to 3% through performance and architecture improvements.",
+                  },
+                  {
+                      period: "September 2021 – March 2022",
+                      description:
+                          "I developed and optimized features for Galeno, Roche, Uruware, and Amgen. I led the Uruware project, established best practices, and provided technical support. I implemented authentication with refresh tokens and biometric login, and managed code quality with SonarQube.",
+                      achievement:
+                          "✔️ Reduced code-quality issues to under 5% through audits and standardization.",
+                  },
+                  {
+                      period: "September 2019 – February 2022",
+                      description:
+                          "I designed and developed a complete delivery ecosystem: admin and restaurant dashboards, and customer and driver apps with geolocation, payments, and notifications.",
+                      achievement:
+                          "✔️ Automated the entire system, from planning through deployment to Firebase, Google Play, and the App Store.",
+                  },
+              ],
+          }
+        : {
+              title: "Experiencia laboral",
+              learnMore: "Saber más",
+              jobs: [
+                  {
+                      period: "Marzo 2022 – Noviembre 2024",
+                      description:
+                          "Implementé funcionalidades como mapas, geolocalización, rutas óptimas, captura de fotos y llamadas directas para mejorar las operaciones de entrega. Gestioné la persistencia con SQLite y la sincronización online/offline. Refactoricé la arquitectura del proyecto y optimicé el rendimiento con MobX, hooks y librerías.",
+                      achievement:
+                          "✔️ Reduje errores en producción del 22% al 3% gracias a mejoras en rendimiento y arquitectura.",
+                  },
+                  {
+                      period: "Septiembre 2021 – Marzo 2022",
+                      description:
+                          "Desarrollé y optimicé funcionalidades para Galeno, Roche, Uruware y Amgen. Lideré el proyecto Uruware, definí buenas prácticas y di soporte técnico. Implementé auth con refresh token, login biométrico y gestioné calidad con SonarQube.",
+                      achievement:
+                          "✔️ Reduje malas prácticas a menos del 5% mediante auditorías y estandarización.",
+                  },
+                  {
+                      period: "Septiembre 2019 – Febrero 2022",
+                      description:
+                          "Diseñé y desarrollé un ecosistema completo de delivery: dashboard de administración y restaurantes, apps para clientes y repartidores con geolocalización, pagos y notificaciones.",
+                      achievement:
+                          "✔️ Automaticé todo el sistema, desde planificación hasta despliegue en Firebase, Google Play y App Store.",
+                  },
+              ],
+          };
 ---
 
 <section id="experiencia" class="experience">
@@ -17,7 +77,7 @@
                 <line x1="8" y1="21" x2="16" y2="21"></line>
                 <line x1="12" y1="17" x2="12" y2="21"></line>
             </svg>
-            Experiencia laboral
+            {content.title}
         </h2>
 
         <div class="timeline">
@@ -27,18 +87,12 @@
                     <div class="job-header">
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Acid Labs | Cencosud</span>
-                        <span class="period">Marzo 2022 – Noviembre 2024</span>
+                        <span class="period">{content.jobs[0].period}</span>
                     </div>
                     <p class="job-description">
-                        Implementé funcionalidades como mapas, geolocalización,
-                        rutas óptimas, captura de fotos y llamadas directas para
-                        mejorar las operaciones de entrega. Gestioné la
-                        persistencia con SQLite y la sincronización
-                        online/offline. Refactoricé la arquitectura del proyecto
-                        y optimicé el rendimiento con MobX, hooks y librerías.
+                        {content.jobs[0].description}
                         <br />
-                        ✔️ Reduje errores en producción del 22% al 3% gracias a mejoras
-                        en rendimiento y arquitectura.
+                        {content.jobs[0].achievement}
                     </p>
                     <a
                         href="https://www.linkedin.com/in/ezio-escalona/#:~:text=Software%20Engineer,Chile%20%C2%B7%20Jornada%20completa"
@@ -46,7 +100,7 @@
                         rel="noopener noreferrer"
                         class="learn-more"
                     >
-                        Saber más
+                        {content.learnMore}
                         <svg
                             width="16"
                             height="16"
@@ -67,17 +121,12 @@
                     <div class="job-header">
                         <h3 class="job-title">Frontend Engineer</h3>
                         <span class="company">Epidata</span>
-                        <span class="period">Septiembre 2021 – Marzo 2022</span>
+                        <span class="period">{content.jobs[1].period}</span>
                     </div>
                     <p class="job-description">
-                        Desarrollé y optimicé funcionalidades para Galeno,
-                        Roche, Uruware y Amgen. Lideré el proyecto Uruware,
-                        definí buenas prácticas y di soporte técnico. Implementé
-                        auth con refresh token, login biométrico y gestioné
-                        calidad con SonarQube.
+                        {content.jobs[1].description}
                         <br />
-                        ✔️ Reduje malas prácticas a menos del 5% mediante auditorías
-                        y estandarización.
+                        {content.jobs[1].achievement}
                     </p>
                     <a
                         href="https://www.linkedin.com/in/ezio-escalona/#:~:text=12%20aptitudes%20m%C3%A1s-,Frontend%20Engineer,Epidata%20%C2%B7%20Jornada%20completa,-Epidata%20%C2%B7%20Jornada%20completa"
@@ -85,7 +134,7 @@
                         rel="noopener noreferrer"
                         class="learn-more"
                     >
-                        Saber más
+                        {content.learnMore}
                         <svg
                             width="16"
                             height="16"
@@ -106,17 +155,11 @@
                     <div class="job-header">
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Ubix Delivery</span>
-                        <span class="period"
-                            >Septiembre 2019 – Febrero 2022</span
-                        >
+                        <span class="period">{content.jobs[2].period}</span>
                     </div>
                     <p class="job-description">
-                        Diseñé y desarrollé un ecosistema completo de delivery:
-                        dashboard de administración y restaurantes, apps para
-                        clientes y repartidores con geolocalización, pagos y
-                        notificaciones. <br />
-                        ✔️ Automatizé todo el sistema, desde planificación hasta despliegue
-                        en Firebase, Google Play y App Store.
+                        {content.jobs[2].description}<br />
+                        {content.jobs[2].achievement}
                     </p>
                     <a
                         href="https://www.linkedin.com/in/ezio-escalona/#:~:text=14%20aptitudes%20m%C3%A1s-,Software%20Engineer,Ubix%20Delivery%2C%20C.A.%20%C2%B7%20Jornada%20completa,-Ubix%20Delivery%2C%20C"
@@ -124,7 +167,7 @@
                         rel="noopener noreferrer"
                         class="learn-more"
                     >
-                        Saber más
+                        {content.learnMore}
                         <svg
                             width="16"
                             height="16"

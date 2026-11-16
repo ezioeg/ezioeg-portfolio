@@ -1,5 +1,37 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
 
+const { lang = "es" } = Astro.props;
+const content =
+    lang === "en"
+        ? {
+              available: "Available for work",
+              title: "Hey, I'm Ezio",
+              role: "Systems Engineer",
+              experience:
+                  "with over 6 years of experience in web and mobile development, specializing in",
+              specialization:
+                  "Frontend and Mobile with React, React Native, and TypeScript.",
+              product:
+                  "I build solutions with a practical product mindset, focusing on code quality and its long-term evolution.",
+              contact: "Contact me",
+              profileAlt: "Ezio Escalona profile photo",
+          }
+        : {
+              available: "Disponible para trabajar",
+              title: "Hey, soy Ezio",
+              role: "Ingeniero de Sistemas",
+              experience:
+                  "con más de 6 años de experiencia en desarrollo web y móvil, especializado en",
+              specialization:
+                  "Frontend y Mobile con React, React Native y TypeScript.",
+              product:
+                  "Desarrollo soluciones con una visión práctica del producto, cuidando la calidad del código y su evolución.",
+              contact: "Contáctame",
+              profileAlt: "Foto de perfil de Ezio Escalona",
+          };
 ---
 
 <section id="hero" class="hero">
@@ -7,22 +39,22 @@
         <div class="profile-section">
             <img
                 src="/images/ezio-foto.jpeg"
-                alt="ezio profile"
+                alt={content.profileAlt}
                 class="profile-image"
             />
-            <span class="availability-badge">Disponible para trabajar</span>
+            <span class="availability-badge">{content.available}</span>
         </div>
 
-        <h1 class="hero-title">Hey, soy Ezio</h1>
+        <h1 class="hero-title">{content.title}</h1>
 
         <p class="hero-description">
-            <span class="highlight">Ingeniero de Sistemas</span>
-            con más de 6 años de experiencia en desarrollo web y móvil, he contribuido
-            al éxito de diversas empresas en sectores como ecommerce, retail, delivery,
-            salud y fintech, especializándome en
-            <span class="highlight"
-                >Frontend/Mobile con React, React Native y TypeScript.</span
-            >
+            <span class="highlight">{content.role}</span>
+            {content.experience}
+            <span class="highlight">{content.specialization}</span>
+        </p>
+
+        <p class="hero-description hero-description-last">
+            {content.product}
         </p>
 
         <div class="hero-actions">
@@ -40,7 +72,7 @@
                     ></path>
                     <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
-                Contáctame
+                {content.contact}
             </a>
 
             <a
@@ -251,7 +283,11 @@
         font-size: 1.2rem;
         color: #374151;
         line-height: 1.6;
-        margin: 0 0 2rem 0;
+        margin: 0 0 1rem 0;
+    }
+
+    .hero-description-last {
+        margin-bottom: 2rem;
     }
 
     .highlight {

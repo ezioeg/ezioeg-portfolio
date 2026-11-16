@@ -1,10 +1,18 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
+const isEnglish = lang === "en";
+
 const projects = [
     {
         id: 0,
         title: "Rick and Morty",
-        description:
-            "Aplicación móvil desarrollada con React Native CLI que permite explorar personajes y episodios de la serie Rick and Morty usando la API GraphQL oficial.",
+        description: isEnglish
+            ? "Mobile application built with React Native CLI for exploring characters and episodes from Rick and Morty using the official GraphQL API."
+            : "Aplicación móvil desarrollada con React Native CLI que permite explorar personajes y episodios de la serie Rick and Morty usando la API GraphQL oficial.",
         tags: ["React Native", "Zustand", "GraphQL API", "Apollo Client"],
         images: [
             "/images/rick-and-morty/character-list-android.png",
@@ -25,8 +33,9 @@ const projects = [
     {
         id: 1,
         title: "MyMovie App",
-        description:
-            "Aplicación móvil desarrollada con React Native CLI que replica una versión básica de Netflix. Consume datos de películas y series a través de la API REST de The Movie Database (TMDB). Permite explorar contenido por categorías, visualizar detalles, buscar títulos y recibir recomendaciones.",
+        description: isEnglish
+            ? "Mobile application built with React Native CLI that recreates a basic version of Netflix. It retrieves movie and TV series data through The Movie Database (TMDB) REST API, allowing users to browse content by category, view details, search for titles, and receive recommendations."
+            : "Aplicación móvil desarrollada con React Native CLI que replica una versión básica de Netflix. Consume datos de películas y series a través de la API REST de The Movie Database (TMDB). Permite explorar contenido por categorías, visualizar detalles, buscar títulos y recibir recomendaciones.",
         tags: ["React Native", "Redux Toolkit", "REST API", "Axios"],
         images: [
             "/images/mymovie-app/home-hero-android.png",
@@ -48,8 +57,9 @@ const projects = [
     {
         id: 2,
         title: "Pana una Birra",
-        description:
-            "Aplicación móvil de ecommerce de cervezas desarrollada con React Native y Expo. Incluye autenticación biométrica, escaneo de códigos de barras para agregar productos, compras grupales con etiquetas de usuario y sincronización en tiempo real con Firebase.",
+        description: isEnglish
+            ? "Beer ecommerce mobile application built with React Native and Expo. It includes biometric authentication, barcode scanning for adding products, group purchases with user labels, and real-time synchronization with Firebase."
+            : "Aplicación móvil de ecommerce de cervezas desarrollada con React Native y Expo. Incluye autenticación biométrica, escaneo de códigos de barras para agregar productos, compras grupales con etiquetas de usuario y sincronización en tiempo real con Firebase.",
         tags: ["React Native", "Expo", "Redux Toolkit", "Firebase"],
         images: [
             "/images/pana-birra/login-android.png",
@@ -84,7 +94,7 @@ const projects = [
                 <polyline points="16,18 22,12 16,6"></polyline>
                 <polyline points="8,6 2,12 8,18"></polyline>
             </svg>
-            Proyectos
+            {isEnglish ? "Projects" : "Proyectos"}
         </h2>
 
         <div class="projects-grid">
@@ -177,7 +187,11 @@ const projects = [
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modal-title" class="modal-title"></h3>
-                <button id="close-modal" class="close-button">
+                <button
+                    id="close-modal"
+                    class="close-button"
+                    aria-label={isEnglish ? "Close gallery" : "Cerrar galería"}
+                >
                     <svg
                         width="24"
                         height="24"
@@ -341,7 +355,13 @@ const projects = [
     </div>
 </section>
 
-<script define:vars={{ projects }}>
+<script
+    define:vars={{
+        projects,
+        imageLabel: isEnglish ? "Image" : "Imagen",
+        thumbnailLabel: isEnglish ? "Thumbnail" : "Miniatura",
+    }}
+>
     // Carousel State
     let currentProject = null;
     let currentImageIndex = 0;
@@ -382,7 +402,7 @@ const projects = [
         if (!currentProject) return;
 
         carouselImage.src = currentProject.images[currentImageIndex];
-        carouselImage.alt = `${currentProject.title} - Imagen ${currentImageIndex + 1}`;
+        carouselImage.alt = `${currentProject.title} - ${imageLabel} ${currentImageIndex + 1}`;
         imageCounter.textContent = `${currentImageIndex + 1} / ${currentProject.images.length}`;
 
         // Update Active Thumbnails
@@ -400,7 +420,7 @@ const projects = [
         currentProject.images.forEach((image, index) => {
             const thumbnail = document.createElement("button");
             thumbnail.className = "thumbnail";
-            thumbnail.innerHTML = `<img src="${image}" alt="Thumbnail ${index + 1}" width="50" />`;
+            thumbnail.innerHTML = `<img src="${image}" alt="${thumbnailLabel} ${index + 1}" width="50" />`;
             thumbnail.addEventListener("click", () => {
                 currentImageIndex = index;
                 updateCarouselImage();

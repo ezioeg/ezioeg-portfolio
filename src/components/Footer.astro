@@ -1,17 +1,28 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
 
+const { lang = "es" } = Astro.props;
+const isEnglish = lang === "en";
 ---
 
 <footer class="footer">
     <div class="container">
         <div class="footer-content">
             <p class="copyright">
-                © 2024 ezioeg. Casi todos los derechos reservados
+                {
+                    isEnglish
+                        ? "© 2024 ezioeg. Almost all rights reserved"
+                        : "© 2024 ezioeg. Casi todos los derechos reservados"
+                }
             </p>
             <nav class="footer-nav">
-                <a href="#hero" class="footer-link">otra vez Yo</a>
+                <a href="#hero" class="footer-link"
+                    >{isEnglish ? "Me again" : "otra vez Yo"}</a
+                >
                 <a href="mailto:ezioeg@gmail.com" class="footer-link"
-                    >Contacto</a
+                    >{isEnglish ? "Contact" : "Contacto"}</a
                 >
             </nav>
         </div>

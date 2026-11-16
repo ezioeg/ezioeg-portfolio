@@ -1,15 +1,49 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
 
+const { lang = "es" } = Astro.props;
+const isEnglish = lang === "en";
+const labels = isEnglish
+    ? {
+          experience: "Experience",
+          projects: "Projects",
+          about: "About me",
+          contact: "Contact",
+          language: "Cambiar a español",
+      }
+    : {
+          experience: "Experiencia",
+          projects: "Proyectos",
+          about: "Sobre mí",
+          contact: "Contacto",
+          language: "Switch to English",
+      };
 ---
 
 <header class="header">
     <nav class="nav">
         <ul class="nav-list">
-            <li><a href="#experiencia" class="nav-link">Experiencia</a></li>
-            <li><a href="#proyectos" class="nav-link">Proyectos</a></li>
-            <li><a href="#sobre-mi" class="nav-link">Sobre mí</a></li>
+            <li><a href="#experiencia" class="nav-link">{labels.experience}</a></li>
+            <li><a href="#proyectos" class="nav-link">{labels.projects}</a></li>
+            <li><a href="#sobre-mi" class="nav-link">{labels.about}</a></li>
             <li>
-                <a href="mailto:ezioeg@gmail.com" class="nav-link">Contacto</a>
+                <a href="mailto:ezioeg@gmail.com" class="nav-link"
+                    >{labels.contact}</a
+                >
+            </li>
+            <li>
+                <a
+                    href={isEnglish ? "/" : "/en/"}
+                    class="language-link"
+                    lang={isEnglish ? "es" : "en"}
+                    hreflang={isEnglish ? "es" : "en"}
+                    aria-label={labels.language}
+                    title={labels.language}
+                >
+                    {isEnglish ? "ES" : "EN"}
+                </a>
             </li>
         </ul>
     </nav>
@@ -61,19 +95,50 @@
         color: #a3e635;
     }
 
+    .language-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 25px;
+        background: #6366f1;
+        color: #a3e635;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .language-link:hover {
+        background: #a3e635;
+        color: #6366f1;
+    }
+
     @media (max-width: 768px) {
         .header {
             padding: 1rem;
         }
 
         .nav-list {
-            gap: 1rem;
-            padding: 0.5rem 1rem;
+            gap: 0.25rem;
+            padding: 0.5rem;
         }
 
         .nav-link {
-            padding: 0.25rem 0.75rem;
-            font-size: 0.9rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .language-link {
+            min-width: 2.25rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .nav-list li:nth-child(4) {
+            display: none;
         }
     }
 </style>
