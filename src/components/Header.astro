@@ -33,20 +33,19 @@ const labels = isEnglish
                     >{labels.contact}</a
                 >
             </li>
-            <li>
-                <a
-                    href={isEnglish ? "/" : "/en/"}
-                    class="language-link"
-                    lang={isEnglish ? "es" : "en"}
-                    hreflang={isEnglish ? "es" : "en"}
-                    aria-label={labels.language}
-                    title={labels.language}
-                >
-                    {isEnglish ? "ES" : "EN"}
-                </a>
-            </li>
         </ul>
     </nav>
+
+    <a
+        href={isEnglish ? "/" : "/en/"}
+        class="language-link"
+        lang={isEnglish ? "es" : "en"}
+        hreflang={isEnglish ? "es" : "en"}
+        aria-label={labels.language}
+        title={labels.language}
+    >
+        {isEnglish ? "ES" : "EN"}
+    </a>
 </header>
 
 <style>
@@ -96,6 +95,9 @@ const labels = isEnglish
     }
 
     .language-link {
+        position: absolute;
+        top: 1.5rem;
+        right: 2rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -131,6 +133,8 @@ const labels = isEnglish
         }
 
         .language-link {
+            top: 1.3rem;
+            right: 1rem;
             min-width: 2.25rem;
             padding: 0.25rem 0.5rem;
         }
