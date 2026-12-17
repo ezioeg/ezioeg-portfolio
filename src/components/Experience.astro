@@ -5,13 +5,15 @@ interface Props {
 
 const { lang = "es" } = Astro.props;
 const fullTime = lang === "en" ? "Full-time" : "Jornada completa";
+const remote = lang === "en" ? "Remote" : "En remoto";
+const hybrid = lang === "en" ? "Hybrid" : "Semipresencial";
 const currentRole = {
     title: "Mid Mobile Engineer",
     company: "Playbypoint",
     period: lang === "en" ? "July 2025 – Present" : "Julio 2025 – Actualidad",
     location: lang === "en"
-        ? "Remote · Miami, Florida, United States"
-        : "En remoto · Miami, Florida, Estados Unidos",
+        ? "Miami, Florida, United States"
+        : "Miami, Florida, Estados Unidos",
     description: lang === "en"
         ? "I launch and maintain white-label mobile apps for racket sports clubs, including tennis, padel, and pickleball. I manage multi-app configurations, client customization, and releases to the App Store and Google Play. I also manage integrations with Firebase, AWS Amplify, Bitrise, and internal build and distribution tools."
         : "Me encargo del lanzamiento y mantenimiento de aplicaciones móviles de marca blanca para clubes de deportes de raqueta, incluidos tenis, pádel y pickleball. Gestiono configuraciones multi-app, la personalización por cliente y los despliegues en App Store y Google Play. También administro integraciones con Firebase, AWS Amplify, Bitrise y herramientas internas de generación y distribución de builds.",
@@ -106,7 +108,7 @@ const content =
                         <h3 class="job-title">{currentRole.title}</h3>
                         <span class="company">{currentRole.company}</span>
                         <span class="period">{currentRole.period}</span>
-                        <span class="job-location">{fullTime} · {currentRole.location}</span>
+                        <span class="job-location">{fullTime} · {remote} · {currentRole.location}</span>
                     </div>
                     <p class="job-description">{currentRole.description}</p>
                     <a
@@ -138,7 +140,7 @@ const content =
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Acid Labs | Cencosud</span>
                         <span class="period">{content.jobs[0].period}</span>
-                        <span class="job-location">{fullTime} · {content.jobs[0].location}</span>
+                        <span class="job-location">{fullTime} · {remote} · {content.jobs[0].location}</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[0].description}
@@ -173,7 +175,7 @@ const content =
                         <h3 class="job-title">Frontend Engineer</h3>
                         <span class="company">Epidata</span>
                         <span class="period">{content.jobs[1].period}</span>
-                        <span class="job-location">{fullTime} · {content.jobs[1].location}</span>
+                        <span class="job-location">{fullTime} · {remote} · {content.jobs[1].location}</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[1].description}
@@ -208,7 +210,7 @@ const content =
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Ubix Delivery</span>
                         <span class="period">{content.jobs[2].period}</span>
-                        <span class="job-location">{fullTime}</span>
+                        <span class="job-location">{fullTime} · {hybrid} · Caracas, Venezuela</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[2].description}<br />
