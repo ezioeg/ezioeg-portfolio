@@ -4,13 +4,14 @@ interface Props {
 }
 
 const { lang = "es" } = Astro.props;
+const fullTime = lang === "en" ? "Full-time" : "Jornada completa";
 const currentRole = {
     title: "Mid Mobile Engineer",
     company: "Playbypoint",
     period: lang === "en" ? "July 2025 – Present" : "Julio 2025 – Actualidad",
     location: lang === "en"
-        ? "Full-time · Remote · Miami, Florida, United States"
-        : "Jornada completa · En remoto · Miami, Florida, Estados Unidos",
+        ? "Remote · Miami, Florida, United States"
+        : "En remoto · Miami, Florida, Estados Unidos",
     description: lang === "en"
         ? "I launch and maintain white-label mobile apps for racket sports clubs, including tennis, padel, and pickleball. I manage multi-app configurations, client customization, and releases to the App Store and Google Play. I also manage integrations with Firebase, AWS Amplify, Bitrise, and internal build and distribution tools."
         : "Me encargo del lanzamiento y mantenimiento de aplicaciones móviles de marca blanca para clubes de deportes de raqueta, incluidos tenis, pádel y pickleball. Gestiono configuraciones multi-app, la personalización por cliente y los despliegues en App Store y Google Play. También administro integraciones con Firebase, AWS Amplify, Bitrise y herramientas internas de generación y distribución de builds.",
@@ -25,6 +26,7 @@ const content =
               jobs: [
                   {
                       period: "March 2022 – November 2024",
+                      location: "Santiago Metropolitan Region, Chile",
                       description:
                           "I implemented features such as maps, geolocation, optimal routing, photo capture, and direct calls to improve delivery operations. I managed data persistence with SQLite and online/offline synchronization. I refactored the project architecture and optimized performance using MobX, hooks, and libraries.",
                       achievement:
@@ -32,6 +34,7 @@ const content =
                   },
                   {
                       period: "September 2021 – March 2022",
+                      location: "Buenos Aires Province, Argentina",
                       description:
                           "I developed and optimized features for Galeno, Roche, Uruware, and Amgen. I led the Uruware project, established best practices, and provided technical support. I implemented authentication with refresh tokens and biometric login, and managed code quality with SonarQube.",
                       achievement:
@@ -52,6 +55,7 @@ const content =
               jobs: [
                   {
                       period: "Marzo 2022 – Noviembre 2024",
+                      location: "Región Metropolitana de Santiago, Chile",
                       description:
                           "Implementé funcionalidades como mapas, geolocalización, rutas óptimas, captura de fotos y llamadas directas para mejorar las operaciones de entrega. Gestioné la persistencia con SQLite y la sincronización online/offline. Refactoricé la arquitectura del proyecto y optimicé el rendimiento con MobX, hooks y librerías.",
                       achievement:
@@ -59,6 +63,7 @@ const content =
                   },
                   {
                       period: "Septiembre 2021 – Marzo 2022",
+                      location: "Provincia de Buenos Aires, Argentina",
                       description:
                           "Desarrollé y optimicé funcionalidades para Galeno, Roche, Uruware y Amgen. Lideré el proyecto Uruware, definí buenas prácticas y di soporte técnico. Implementé auth con refresh token, login biométrico y gestioné calidad con SonarQube.",
                       achievement:
@@ -101,7 +106,7 @@ const content =
                         <h3 class="job-title">{currentRole.title}</h3>
                         <span class="company">{currentRole.company}</span>
                         <span class="period">{currentRole.period}</span>
-                        <span class="job-location">{currentRole.location}</span>
+                        <span class="job-location">{fullTime} · {currentRole.location}</span>
                     </div>
                     <p class="job-description">{currentRole.description}</p>
                     <a
@@ -133,6 +138,7 @@ const content =
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Acid Labs | Cencosud</span>
                         <span class="period">{content.jobs[0].period}</span>
+                        <span class="job-location">{fullTime} · {content.jobs[0].location}</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[0].description}
@@ -167,6 +173,7 @@ const content =
                         <h3 class="job-title">Frontend Engineer</h3>
                         <span class="company">Epidata</span>
                         <span class="period">{content.jobs[1].period}</span>
+                        <span class="job-location">{fullTime} · {content.jobs[1].location}</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[1].description}
@@ -201,6 +208,7 @@ const content =
                         <h3 class="job-title">Software Engineer</h3>
                         <span class="company">Ubix Delivery</span>
                         <span class="period">{content.jobs[2].period}</span>
+                        <span class="job-location">{fullTime}</span>
                     </div>
                     <p class="job-description">
                         {content.jobs[2].description}<br />
