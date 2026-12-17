@@ -47,6 +47,15 @@ const featuredProjects = [
             : "Plataforma de delivery con apps para clientes y repartidores. La app de repartidores permite recibir pedidos asignados, navegar con mapas y compartir la ubicación en tiempo real durante la entrega.",
         tags: ["React Native", "React Context", "Supabase Realtime", "React Native Maps", "TypeScript"],
     },
+    {
+        title: "Hype",
+        theme: "events",
+        category: isEnglish ? "Events" : "Eventos",
+        description: isEnglish
+            ? "Mobile app for discovering and saving events, reserving a spot, and showing a QR ticket at the entrance."
+            : "Aplicación móvil para descubrir y guardar eventos, reservar un cupo y mostrar una entrada con código QR al llegar.",
+        tags: ["React Native", "TypeScript", "Zustand", "TanStack Query", "NestJS REST API", "Supabase Auth"],
+    },
 ];
 
 const projects = [
@@ -659,7 +668,7 @@ const projects = [
 
     .featured-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1.25rem;
         margin: 0.875rem 0 2.75rem;
     }
@@ -684,6 +693,11 @@ const projects = [
     .featured-card[data-theme="logistics"] {
         --accent: #3f6212;
         --tint: #f1f8e6;
+    }
+
+    .featured-card[data-theme="events"] {
+        --accent: #9d174d;
+        --tint: #fdf2f8;
     }
 
     .featured-meta {
@@ -1228,6 +1242,12 @@ const projects = [
         }
     }
 
+    @media (max-width: 768px) {
+        .featured-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     @media (max-width: 600px) {
         .modal-header,
         .carousel-container {
@@ -1245,10 +1265,6 @@ const projects = [
 
         .thumbnails :global(.thumbnail) {
             width: 42px;
-        }
-
-        .featured-grid {
-            grid-template-columns: minmax(0, 1fr);
         }
 
         .projects-rail {
