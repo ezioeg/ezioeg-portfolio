@@ -5,6 +5,28 @@ interface Props {
 
 const { lang = "es" } = Astro.props;
 const isEnglish = lang === "en";
+const platforms = [
+    { id: "android", label: "Android" },
+    { id: "ios", label: "iOS" },
+] as const;
+
+type Platform = (typeof platforms)[number]["id"];
+type Screen = [id: string, spanish: string, english: string, only?: Platform];
+
+function gallery(folder: string, screens: Screen[]) {
+    return Object.fromEntries(platforms.map(({ id }) => [
+        id,
+        screens.flatMap(([screenId, spanish, english, only]) =>
+            only && only !== id
+                ? []
+                : [{
+                      id: screenId,
+                      title: isEnglish ? english : spanish,
+                      src: `/images/${folder}/${screenId}-${id}.png`,
+                  }],
+        ),
+    ]));
+}
 
 const featuredProjects = [
     {
@@ -36,18 +58,13 @@ const projects = [
             ? "Explore characters and episodes from Rick and Morty, with filters and dedicated detail screens."
             : "Explora los personajes y episodios de Rick and Morty, con filtros y pantallas de detalle.",
         tags: ["React Native", "Zustand", "GraphQL API", "Apollo Client"],
-        images: [
-            "/images/rick-and-morty/character-list-android.png",
-            "/images/rick-and-morty/character-list-ios.png",
-            "/images/rick-and-morty/character-details-android.png",
-            "/images/rick-and-morty/character-details-ios.png",
-            "/images/rick-and-morty/character-filters-android.png",
-            "/images/rick-and-morty/character-filters-ios.png",
-            "/images/rick-and-morty/episode-list-android.png",
-            "/images/rick-and-morty/episode-list-ios.png",
-            "/images/rick-and-morty/episode-details-android.png",
-            "/images/rick-and-morty/episode-details-ios.png",
-        ],
+        screenshots: gallery("rick-and-morty", [
+            ["character-list", "Lista de personajes", "Character list"],
+            ["character-details", "Detalle del personaje", "Character details"],
+            ["character-filters", "Filtros de personajes", "Character filters"],
+            ["episode-list", "Lista de episodios", "Episode list"],
+            ["episode-details", "Detalle del episodio", "Episode details"],
+        ]),
         previewImage: "/images/rick-and-morty/character-list-ios.png",
         codeUrl: "https://github.com/ezioeg/rick-and-morty",
     },
@@ -59,19 +76,14 @@ const projects = [
             ? "Browse the TMDB movie and TV catalog by category. Search for titles, watch trailers, and discover related picks."
             : "Explora por categoría el catálogo de películas y series de TMDB. Busca títulos, mira tráilers y descubre recomendaciones.",
         tags: ["React Native", "Redux Toolkit", "REST API", "Axios"],
-        images: [
-            "/images/mymovie-app/home-hero-android.png",
-            "/images/mymovie-app/home-hero-ios.png",
-            "/images/mymovie-app/home-list-android.png",
-            "/images/mymovie-app/home-list-ios.png",
-            "/images/mymovie-app/media-details-android.png",
-            "/images/mymovie-app/media-details-ios.png",
-            "/images/mymovie-app/media-trailers-android.png",
-            "/images/mymovie-app/media-similars-android.png",
-            "/images/mymovie-app/media-similars-ios.png",
-            // "/images/mymovie-app/categories-ios.png",
-            "/images/mymovie-app/search-ios.png",
-        ],
+        screenshots: gallery("mymovie-app", [
+            ["home-hero", "Inicio y destacados", "Home and featured titles"],
+            ["home-list", "Catálogo por categorías", "Catalog by category"],
+            ["media-details", "Detalle del título", "Title details"],
+            ["media-trailers", "Tráilers", "Trailers", "android"],
+            ["media-similars", "Títulos similares", "Similar titles"],
+            ["search", "Búsqueda", "Search", "ios"],
+        ]),
         previewImage: "/images/mymovie-app/home-hero-ios.png",
         codeUrl: "https://github.com/ezioeg/mymovie-app",
     },
@@ -83,18 +95,13 @@ const projects = [
             ? "Beer shopping app with biometric sign-in, barcode scanning, and group carts that sync in real time."
             : "Tienda móvil de cervezas con acceso biométrico, escaneo de códigos de barras y carritos grupales que se sincronizan en tiempo real.",
         tags: ["React Native", "Expo", "Redux Toolkit", "Firebase"],
-        images: [
-            "/images/pana-birra/login-android.png",
-            "/images/pana-birra/login-ios.png",
-            "/images/pana-birra/signup-android.png",
-            "/images/pana-birra/signup-ios.png",
-            "/images/pana-birra/featured-android.png",
-            "/images/pana-birra/featured-ios.png",
-            "/images/pana-birra/product-android.png",
-            "/images/pana-birra/product-ios.png",
-            "/images/pana-birra/cart-android.png",
-            "/images/pana-birra/cart-ios.png",
-        ],
+        screenshots: gallery("pana-birra", [
+            ["login", "Inicio de sesión", "Sign-in"],
+            ["signup", "Registro", "Sign-up"],
+            ["featured", "Cervezas destacadas", "Featured beers"],
+            ["product", "Detalle del producto", "Product details"],
+            ["cart", "Carrito", "Cart"],
+        ]),
         previewImage: "/images/pana-birra/featured-ios.png",
         codeUrl: "https://github.com/ezioeg/pana-una-birra",
     },
@@ -248,6 +255,19 @@ const projects = [
             </div>
 
             <div class="carousel-container">
+                <div class="gallery-toolbar">
+                    <div class="gallery-platforms" role="group" aria-label={isEnglish ? "Screenshot platform" : "Plataforma de las capturas"}>
+                        {platforms.map(({ id, label }) => (
+                            <button type="button" data-platform={id} aria-pressed={id === "android"}>
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    <div class="gallery-caption" aria-live="polite" aria-atomic="true">
+                        <h4 id="screen-title"></h4>
+                        <span id="image-counter" class="image-counter"></span>
+                    </div>
+                </div>
                 <div class="carousel-main">
                     <div id="carousel-image-wrapper" class="image-wrapper">
                         <p id="carousel-status" class="carousel-status" role="status"></p>
@@ -287,7 +307,6 @@ const projects = [
                         </svg>
                     </button>
 
-                    <div id="image-counter" class="image-counter"></div>
                 </div>
 
                 <div id="thumbnails" class="thumbnails"></div>
@@ -402,8 +421,7 @@ const projects = [
 <script
     define:vars={{
         projects,
-        imageLabel: isEnglish ? "Image" : "Imagen",
-        thumbnailLabel: isEnglish ? "Thumbnail" : "Miniatura",
+        platforms,
         loadingLabel: isEnglish ? "Loading screenshot…" : "Cargando captura…",
         errorLabel: isEnglish
             ? "Could not load this screenshot."
@@ -412,6 +430,8 @@ const projects = [
 >
     // Carousel State
     let currentProject = null;
+    let currentPlatform = "android";
+    let currentScreens = [];
     let currentImageIndex = 0;
     let requestedImage = null;
 
@@ -420,7 +440,9 @@ const projects = [
     const modalTitle = document.getElementById("modal-title");
     const imageWrapper = document.getElementById("carousel-image-wrapper");
     const carouselStatus = document.getElementById("carousel-status");
+    const screenTitle = document.getElementById("screen-title");
     const imageCounter = document.getElementById("image-counter");
+    const platformButtons = modal.querySelectorAll("[data-platform]");
     const thumbnailsContainer = document.getElementById("thumbnails");
     const closeBtn = document.getElementById("close-modal");
     const prevBtn = document.getElementById("prev-btn");
@@ -448,10 +470,8 @@ const projects = [
         if (!currentProject) return;
 
         galleryTrigger = trigger;
-        currentImageIndex = 0;
         modalTitle.textContent = currentProject.title;
-        createThumbnails();
-        updateCarouselImage();
+        selectPlatform("android");
         modal.classList.add("active");
         document.body.style.overflow = "hidden";
         closeBtn.focus();
@@ -462,31 +482,55 @@ const projects = [
         modal.classList.remove("active");
         document.body.style.overflow = "";
         currentProject = null;
-        currentImageIndex = 0;
+        currentScreens = [];
         requestedImage = null;
         galleryTrigger?.focus({ preventScroll: true });
         galleryTrigger = null;
     }
 
-    // Update Carousel Image
+    function selectPlatform(platform, screenId) {
+        currentPlatform = platform;
+        currentScreens = currentProject.screenshots[platform];
+        currentImageIndex = Math.max(0, currentScreens.findIndex((screen) => screen.id === screenId));
+        platformButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.platform === platform));
+        });
+        createThumbnails();
+        updateCarouselImage();
+    }
+
     async function updateCarouselImage() {
-        if (!currentProject) return;
+        const screen = currentScreens[currentImageIndex];
+        if (!screen) return;
+        const platform = platforms.find(({ id }) => id === currentPlatform).label;
 
         imageWrapper.querySelector("img")?.remove();
         carouselStatus.textContent = loadingLabel;
         carouselStatus.hidden = false;
-        imageCounter.textContent = `${currentImageIndex + 1} / ${currentProject.images.length}`;
+        screenTitle.textContent = screen.title;
+        imageCounter.textContent = `${currentImageIndex + 1} / ${currentScreens.length}`;
 
-        const thumbnails = thumbnailsContainer.querySelectorAll(".thumbnail");
-        thumbnails.forEach((thumb, index) => {
-            thumb.classList.toggle("active", index === currentImageIndex);
+        Array.from(thumbnailsContainer.children).forEach((thumb, index) => {
+            const active = index === currentImageIndex;
+            thumb.classList.toggle("active", active);
+            thumb.setAttribute("aria-current", String(active));
         });
+        const activeThumbnail = thumbnailsContainer.children[currentImageIndex];
+        if (thumbnailsContainer.scrollWidth > thumbnailsContainer.clientWidth) {
+            const strip = thumbnailsContainer.getBoundingClientRect();
+            const thumb = activeThumbnail.getBoundingClientRect();
+            if (thumb.left < strip.left || thumb.right > strip.right) {
+                thumbnailsContainer.scrollBy({
+                    left: thumb.left + thumb.width / 2 - strip.left - strip.width / 2,
+                });
+            }
+        }
 
         const image = new Image();
         requestedImage = image;
         image.className = "carousel-image";
-        image.alt = `${currentProject.title} - ${imageLabel} ${currentImageIndex + 1}`;
-        image.src = currentProject.images[currentImageIndex];
+        image.alt = `${screen.title} · ${currentProject.title} · ${platform}`;
+        image.src = screen.src;
 
         try {
             await image.decode();
@@ -505,16 +549,17 @@ const projects = [
 
     // Create Thumbnails
     function createThumbnails() {
-        if (!currentProject) return;
-
-        thumbnailsContainer.innerHTML = "";
-        currentProject.images.forEach((image, index) => {
+        thumbnailsContainer.replaceChildren();
+        thumbnailsContainer.scrollLeft = 0;
+        currentScreens.forEach((screen, index) => {
             const thumbnail = document.createElement("button");
             thumbnail.type = "button";
             thumbnail.className = "thumbnail";
             const preview = new Image();
-            preview.src = image;
-            preview.alt = `${thumbnailLabel} ${index + 1}`;
+            preview.src = screen.src;
+            preview.alt = "";
+            thumbnail.setAttribute("aria-label", screen.title);
+            thumbnail.title = screen.title;
             thumbnail.append(preview);
             thumbnail.addEventListener("click", () => {
                 currentImageIndex = index;
@@ -524,23 +569,10 @@ const projects = [
         });
     }
 
-    // Previous Image
-    function prevImage() {
-        if (!currentProject) return;
-        currentImageIndex =
-            currentImageIndex === 0
-                ? currentProject.images.length - 1
-                : currentImageIndex - 1;
-        updateCarouselImage();
-    }
-
-    // Next Image
-    function nextImage() {
-        if (!currentProject) return;
-        currentImageIndex =
-            currentImageIndex === currentProject.images.length - 1
-                ? 0
-                : currentImageIndex + 1;
+    function moveImage(direction) {
+        const total = currentScreens.length;
+        if (!total) return;
+        currentImageIndex = (currentImageIndex + direction + total) % total;
         updateCarouselImage();
     }
 
@@ -563,8 +595,15 @@ const projects = [
         });
 
         // Carousel Navigation
-        prevBtn.addEventListener("click", prevImage);
-        nextBtn.addEventListener("click", nextImage);
+        prevBtn.addEventListener("click", () => moveImage(-1));
+        nextBtn.addEventListener("click", () => moveImage(1));
+        platformButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const platform = button.dataset.platform;
+                if (!currentProject || platform === currentPlatform) return;
+                selectPlatform(platform, currentScreens[currentImageIndex].id);
+            });
+        });
 
         // Keyboard Navigation
         document.addEventListener("keydown", (e) => {
@@ -575,10 +614,12 @@ const projects = [
                     closeCarousel();
                     break;
                 case "ArrowLeft":
-                    prevImage();
+                    e.preventDefault();
+                    moveImage(-1);
                     break;
                 case "ArrowRight":
-                    nextImage();
+                    e.preventDefault();
+                    moveImage(1);
                     break;
             }
         });
@@ -931,7 +972,53 @@ const projects = [
         padding: 1.5rem;
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 0.75rem;
+    }
+
+    .gallery-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .gallery-platforms {
+        display: inline-flex;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-radius: 0.75rem;
+        background: #eef2ff;
+    }
+
+    .gallery-platforms button {
+        padding: 0.4rem 0.75rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: #4338ca;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .gallery-platforms button[aria-pressed="true"] {
+        background: #4338ca;
+        color: white;
+    }
+
+    .gallery-caption {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .gallery-caption h4 {
+        margin: 0;
+        color: #1e293b;
+        font-size: 1rem;
     }
 
     .carousel-main {
@@ -1002,15 +1089,9 @@ const projects = [
     }
 
     .image-counter {
-        position: absolute;
-        bottom: 1rem;
-        left: 50%;
-        transform: translateX(-50%);
-        background: rgba(0, 0, 0, 0.7);
-        color: white;
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
+        color: #475569;
         font-size: 0.875rem;
+        white-space: nowrap;
     }
 
     .thumbnails {
@@ -1148,6 +1229,24 @@ const projects = [
     }
 
     @media (max-width: 600px) {
+        .modal-header,
+        .carousel-container {
+            padding: 0.75rem;
+        }
+
+        .gallery-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .gallery-platforms {
+            align-self: start;
+        }
+
+        .thumbnails :global(.thumbnail) {
+            width: 42px;
+        }
+
         .featured-grid {
             grid-template-columns: minmax(0, 1fr);
         }
