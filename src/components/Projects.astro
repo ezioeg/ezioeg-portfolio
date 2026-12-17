@@ -6,6 +6,25 @@ interface Props {
 const { lang = "es" } = Astro.props;
 const isEnglish = lang === "en";
 
+const featuredProjects = [
+    {
+        title: "Pafia",
+        category: "Fintech",
+        description: isEnglish
+            ? "Mobile app for buying in installments. It brings together identity verification, product scanning, installment plan review, and account tracking."
+            : "Aplicación móvil para comprar en cuotas. Reúne la verificación de identidad, el escaneo de productos, la revisión del plan de cuotas y el seguimiento de la cuenta.",
+        tags: ["React Native", "TypeScript", "iOS", "Android"],
+    },
+    {
+        title: "Ubix",
+        category: isEnglish ? "Delivery and logistics" : "Delivery y logística",
+        description: isEnglish
+            ? "Delivery platform with apps for customers and drivers. The driver app supports delivery assignments, map navigation, and real-time location sharing during a delivery."
+            : "Plataforma de delivery con apps para clientes y repartidores. La app de repartidores permite recibir pedidos asignados, navegar con mapas y compartir la ubicación en tiempo real durante la entrega.",
+        tags: ["React Native", "TypeScript", "Android"],
+    },
+];
+
 const projects = [
     {
         id: 0,
@@ -28,7 +47,6 @@ const projects = [
         ],
         previewImage: "/images/rick-and-morty/character-list-ios.png",
         codeUrl: "https://github.com/ezioeg/rick-and-morty",
-        previewUrl: "#",
     },
     {
         id: 1,
@@ -52,7 +70,6 @@ const projects = [
         ],
         previewImage: "/images/mymovie-app/home-hero-ios.png",
         codeUrl: "https://github.com/ezioeg/mymovie-app",
-        previewUrl: "#",
     },
     {
         id: 2,
@@ -75,7 +92,6 @@ const projects = [
         ],
         previewImage: "/images/pana-birra/featured-ios.png",
         codeUrl: "https://github.com/ezioeg/pana-una-birra",
-        previewUrl: "#",
     },
 ];
 ---
@@ -97,41 +113,76 @@ const projects = [
             {isEnglish ? "Projects" : "Proyectos"}
         </h2>
 
-        <div class="projects-grid">
+        <h3 class="project-group-title">
+            {isEnglish ? "Featured projects" : "Proyectos destacados"}
+        </h3>
+        <div class="featured-grid">
+            {
+                featuredProjects.map((project) => (
+                    <article class="featured-card">
+                        <div class="featured-meta">
+                            <span>{project.category}</span>
+                            <span>{isEnglish ? "Private repository" : "Repositorio privado"}</span>
+                        </div>
+                        <h4 class="project-title">{project.title}</h4>
+                        <p class="project-description">{project.description}</p>
+                        <ul class="project-tags" aria-label={isEnglish ? "Technologies" : "Tecnologías"}>
+                            {project.tags.map((tag) => <li class="tag">{tag}</li>)}
+                        </ul>
+                    </article>
+                ))
+            }
+        </div>
+
+        <div class="project-group-header">
+            <h3 class="project-group-title" id="public-projects-title">
+                {isEnglish ? "Projects with public code" : "Proyectos con código público"}
+            </h3>
+            <div class="project-scroll-controls">
+                <button
+                    id="prev-project"
+                    type="button"
+                    aria-controls="public-projects"
+                    aria-label={isEnglish ? "Previous project" : "Proyecto anterior"}
+                    disabled
+                >←</button>
+                <button
+                    id="next-project"
+                    type="button"
+                    aria-controls="public-projects"
+                    aria-label={isEnglish ? "Next project" : "Siguiente proyecto"}
+                    disabled
+                >→</button>
+            </div>
+        </div>
+        <div id="public-projects" class="projects-rail" role="region" aria-labelledby="public-projects-title" tabindex="0">
             {
                 projects.map((project) => (
                     <article class="project-card">
-                        <div class="project-image" data-project-id={project.id}>
+                        <button
+                            type="button"
+                            class="project-image"
+                            data-project-id={project.id}
+                            aria-haspopup="dialog"
+                            aria-label={isEnglish ? `View screenshots of ${project.title}` : `Ver capturas de ${project.title}`}
+                        >
                             <img
                                 src={project.previewImage}
-                                alt={project.title}
+                                alt=""
                                 class="project-screenshot"
+                                loading="lazy"
                             />
-
-                            <div class="image-overlay">
-                                <div class="expand-icon">
-                                    <svg
-                                        width="24"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                    >
-                                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
+                            <span class="gallery-label">{isEnglish ? "View screenshots" : "Ver capturas"}</span>
+                        </button>
 
                         <div class="project-content">
-                            <h3 class="project-title">{project.title}</h3>
+                            <h4 class="project-title">{project.title}</h4>
 
-                            <div class="project-tags">
+                            <ul class="project-tags" aria-label={isEnglish ? "Technologies" : "Tecnologías"}>
                                 {project.tags.map((tag) => (
-                                    <span class="tag">{tag}</span>
+                                    <li class="tag">{tag}</li>
                                 ))}
-                            </div>
+                            </ul>
 
                             <p class="project-description">
                                 {project.description}
@@ -154,26 +205,8 @@ const projects = [
                                     >
                                         <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
                                     </svg>
-                                    Code
+                                    {isEnglish ? "Code" : "Código"}
                                 </a>
-                                {/* <a
-                                    href={project.previewUrl}
-                                    class="btn btn-outline"
-                                >
-                                    <svg
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                    >
-                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                        <polyline points="15,3 21,3 21,9" />
-                                        <line x1="10" y1="14" x2="21" y2="3" />
-                                    </svg>
-                                    Preview
-                                </a> */}
                             </div>
                         </div>
                     </article>
@@ -184,7 +217,7 @@ const projects = [
 
     <!-- Carousel Modal -->
     <div id="carousel-modal" class="modal-overlay">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-labelledby="modal-title">
             <div class="modal-header">
                 <h3 id="modal-title" class="modal-title"></h3>
                 <button
@@ -384,18 +417,36 @@ const projects = [
     const closeBtn = document.getElementById("close-modal");
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
+    const projectsRail = document.getElementById("public-projects");
+    const prevProject = document.getElementById("prev-project");
+    const nextProject = document.getElementById("next-project");
+    let galleryTrigger = null;
+
+    function updateProjectControls() {
+        const remaining = projectsRail.scrollWidth - projectsRail.clientWidth - projectsRail.scrollLeft;
+        prevProject.disabled = projectsRail.scrollLeft <= 1;
+        nextProject.disabled = remaining <= 1;
+    }
+
+    function scrollProjects(direction) {
+        const [first, second] = projectsRail.children;
+        const cardStep = second.offsetLeft - first.offsetLeft;
+        projectsRail.scrollBy({ left: direction * cardStep });
+    }
 
     // Open Carousel
-    function openCarousel(projectId) {
-        currentProject = projects.find((p) => p.id === projectId);
+    function openCarousel(trigger) {
+        currentProject = projects.find((project) => String(project.id) === trigger.dataset.projectId);
         if (!currentProject) return;
 
+        galleryTrigger = trigger;
         currentImageIndex = 0;
         modalTitle.textContent = currentProject.title;
         createThumbnails();
         updateCarouselImage();
         modal.classList.add("active");
         document.body.style.overflow = "hidden";
+        closeBtn.focus();
     }
 
     // Close Carousel
@@ -405,6 +456,8 @@ const projects = [
         currentProject = null;
         currentImageIndex = 0;
         requestedImage = null;
+        galleryTrigger?.focus({ preventScroll: true });
+        galleryTrigger = null;
     }
 
     // Update Carousel Image
@@ -485,33 +538,15 @@ const projects = [
 
     // Event listeners
     document.addEventListener("DOMContentLoaded", () => {
-        // Click on project images (desktop)
-        document
-            .querySelectorAll(".project-image")
-            .forEach((imageContainer) => {
-                imageContainer.addEventListener("click", (e) => {
-                    const projectId = parseInt(
-                        e.currentTarget.dataset.projectId
-                    );
-                    openCarousel(projectId);
-                });
-            });
-
-        // Click on project card (mobile)
-        document.querySelectorAll(".project-card").forEach((card, index) => {
-            card.addEventListener("click", (e) => {
-                // Only on mobile (when the image is not visible)
-                const projectImage = card.querySelector(".project-image");
-                if (window.getComputedStyle(projectImage).display === "none") {
-                    // Prevent button links from activating
-                    if (e.target.closest(".btn")) {
-                        return;
-                    }
-                    const projectId = projects[index].id;
-                    openCarousel(projectId);
-                }
-            });
+        projectsRail.querySelectorAll(".project-image").forEach((trigger) => {
+            trigger.addEventListener("click", () => openCarousel(trigger));
         });
+
+        prevProject.addEventListener("click", () => scrollProjects(-1));
+        nextProject.addEventListener("click", () => scrollProjects(1));
+        projectsRail.addEventListener("scroll", updateProjectControls, { passive: true });
+        window.addEventListener("resize", updateProjectControls);
+        updateProjectControls();
 
         // Close modal
         closeBtn.addEventListener("click", closeCarousel);
@@ -567,75 +602,153 @@ const projects = [
         margin-bottom: 3rem;
     }
 
-    .projects-grid {
+    .project-group-title {
+        color: #374151;
+        font-size: 1.25rem;
+        margin: 0;
+    }
+
+    .featured-grid {
         display: grid;
-        gap: 2rem;
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin: 1rem 0 2.5rem;
+    }
+
+    .featured-card,
+    .project-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .featured-card {
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        border-block-start: 4px solid #6366f1;
+    }
+
+    .featured-card:nth-child(2) {
+        border-block-start-color: #84cc16;
+    }
+
+    .featured-meta {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin-bottom: 0.75rem;
+        color: #4b5563;
+        font-size: 0.875rem;
+    }
+
+    .featured-card .project-tags {
+        margin: auto 0 0;
+    }
+
+    .project-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .project-scroll-controls {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .project-scroll-controls button {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid #c7d2fe;
+        border-radius: 50%;
+        background: white;
+        color: #4338ca;
+        font-size: 1.125rem;
+        cursor: pointer;
+    }
+
+    .project-scroll-controls button:disabled {
+        color: #64748b;
+        background: #f1f5f9;
+        cursor: default;
+    }
+
+    .projects-rail {
+        position: relative;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 44%;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 0.25rem 0.25rem 0.75rem;
+        scroll-padding-inline: 0.25rem;
+        scroll-snap-type: x mandatory;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .projects-rail {
+            scroll-behavior: smooth;
+        }
     }
 
     .project-card {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        background: white;
-        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
         overflow: hidden;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-        border: 1px solid #e2e8f0;
-        height: 400px;
+        scroll-snap-align: start;
     }
 
-    .project-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 15px 35px -3px rgba(99, 102, 241, 0.15);
+    .project-card:last-child {
+        scroll-snap-align: end;
     }
 
     .project-image {
-        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0.75rem;
+        border: 0;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f1f5f9;
+        font: inherit;
         overflow: hidden;
         cursor: pointer;
     }
 
     .project-screenshot {
         width: 100%;
-        height: 100%;
+        height: clamp(8rem, 24vw, 13rem);
         object-fit: contain;
         transition: transform 0.3s ease;
     }
 
-    .image-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-        opacity: 0;
-    }
-
-    .project-image:hover .image-overlay {
-        background: rgba(0, 0, 0, 0.2);
-        opacity: 1;
-    }
-
     .project-image:hover .project-screenshot {
-        transform: scale(1.05);
+        transform: scale(1.03);
     }
 
-    .expand-icon {
-        background: rgba(255, 255, 255, 0.9);
-        border-radius: 50%;
-        padding: 0.75rem;
-        color: #6366f1;
+    .project-image:focus-visible {
+        outline: 2px solid #4338ca;
+        outline-offset: -3px;
+    }
+
+    .gallery-label {
+        color: #4338ca;
+        font-weight: 600;
+        font-size: 0.875rem;
     }
 
     .project-content {
-        padding: 2rem;
+        flex: 1;
+        padding: 1.5rem;
         display: flex;
         flex-direction: column;
-        justify-content: center;
     }
 
     .project-title {
@@ -649,7 +762,9 @@ const projects = [
     .project-tags {
         display: flex;
         gap: 0.5rem;
-        margin-bottom: 1rem;
+        margin: 0 0 1rem;
+        padding: 0;
+        list-style: none;
         flex-wrap: wrap;
     }
 
@@ -672,6 +787,7 @@ const projects = [
         display: flex;
         gap: 1rem;
         flex-wrap: wrap;
+        margin-top: auto;
     }
 
     .btn {
@@ -927,38 +1043,17 @@ const projects = [
             padding: 3rem 1rem;
         }
 
-        .project-card {
-            grid-template-columns: 1fr; /* Layout of one column */
-            cursor: pointer; /* Make the entire card clickable */
-            height: auto; /* Auto height */
-        }
-
-        /* Hide image on mobile */
-        .project-image {
-            display: none;
-        }
-
-        .project-content {
-            padding: 1.5rem;
-            justify-content: flex-start; /* Align content to the start */
-        }
-
         .project-title {
-            font-size: 1.25rem; /* Reduce font size */
+            font-size: 1.25rem;
         }
 
         .project-description {
-            font-size: 0.9rem; /* Reduce font size */
-            margin-bottom: 1rem; /* Reduce margin */
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
         }
 
         .section-title {
             font-size: 1.75rem;
-        }
-
-        .project-actions {
-            flex-direction: column;
-            margin-top: 0.5rem; /* Reduce margin top */
         }
 
         .btn {
@@ -993,6 +1088,22 @@ const projects = [
 
         .thumbnails {
             gap: 0.625rem;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .featured-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .projects-rail {
+            grid-auto-columns: 86%;
+            gap: 0.75rem;
+        }
+
+        .project-content,
+        .featured-card {
+            padding: 1rem;
         }
     }
 </style>
