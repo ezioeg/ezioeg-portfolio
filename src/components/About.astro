@@ -228,9 +228,9 @@ const content =
 
     .about-content {
         display: grid;
-        grid-template-columns: 2fr 1fr;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
         gap: 4rem;
-        /* align-items: center; */
+        align-items: start;
     }
 
     .about-text {
@@ -263,6 +263,8 @@ const content =
 
     .image-container {
         position: relative;
+        width: 100%;
+        max-width: 308px;
         border-radius: 20px;
         overflow: hidden;
         transform: rotate(-2deg);
@@ -276,8 +278,8 @@ const content =
     }
 
     .profile-photo {
-        width: 300px;
-        height: 400px;
+        width: 100%;
+        aspect-ratio: 3 / 4;
         object-fit: cover;
         display: block;
     }
@@ -331,12 +333,12 @@ const content =
         }
 
         .image-container {
+            max-width: 258px;
             transform: rotate(0deg);
         }
 
         .profile-photo {
-            width: 250px;
-            height: 320px;
+            aspect-ratio: 25 / 32;
         }
 
         .decorative-ide,

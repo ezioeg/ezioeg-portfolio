@@ -103,7 +103,7 @@ const projects = [
                     <article class="project-card">
                         <div class="project-image" data-project-id={project.id}>
                             <img
-                                src={project.previewImage || "/placeholder.svg"}
+                                src={project.previewImage}
                                 alt={project.title}
                                 class="project-screenshot"
                             />
@@ -208,16 +208,15 @@ const projects = [
 
             <div class="carousel-container">
                 <div class="carousel-main">
-                    <div class="image-wrapper">
-                        <img
-                            id="carousel-image"
-                            src="/placeholder.svg"
-                            alt=""
-                            class="carousel-image"
-                        />
+                    <div id="carousel-image-wrapper" class="image-wrapper">
+                        <p id="carousel-status" class="carousel-status" role="status"></p>
                     </div>
 
-                    <button id="prev-btn" class="carousel-nav prev-btn">
+                    <button
+                        id="prev-btn"
+                        class="carousel-nav prev-btn"
+                        aria-label={isEnglish ? "Previous screenshot" : "Captura anterior"}
+                    >
                         <svg
                             width="24"
                             height="24"
@@ -230,7 +229,11 @@ const projects = [
                         </svg>
                     </button>
 
-                    <button id="next-btn" class="carousel-nav next-btn">
+                    <button
+                        id="next-btn"
+                        class="carousel-nav next-btn"
+                        aria-label={isEnglish ? "Next screenshot" : "Siguiente captura"}
+                    >
                         <svg
                             width="24"
                             height="24"
@@ -360,16 +363,22 @@ const projects = [
         projects,
         imageLabel: isEnglish ? "Image" : "Imagen",
         thumbnailLabel: isEnglish ? "Thumbnail" : "Miniatura",
+        loadingLabel: isEnglish ? "Loading screenshot…" : "Cargando captura…",
+        errorLabel: isEnglish
+            ? "Could not load this screenshot."
+            : "No se pudo cargar esta captura.",
     }}
 >
     // Carousel State
     let currentProject = null;
     let currentImageIndex = 0;
+    let requestedImage = null;
 
     // DOM Elements
     const modal = document.getElementById("carousel-modal");
     const modalTitle = document.getElementById("modal-title");
-    const carouselImage = document.getElementById("carousel-image");
+    const imageWrapper = document.getElementById("carousel-image-wrapper");
+    const carouselStatus = document.getElementById("carousel-status");
     const imageCounter = document.getElementById("image-counter");
     const thumbnailsContainer = document.getElementById("thumbnails");
     const closeBtn = document.getElementById("close-modal");
@@ -383,8 +392,8 @@ const projects = [
 
         currentImageIndex = 0;
         modalTitle.textContent = currentProject.title;
-        updateCarouselImage();
         createThumbnails();
+        updateCarouselImage();
         modal.classList.add("active");
         document.body.style.overflow = "hidden";
     }
@@ -395,21 +404,42 @@ const projects = [
         document.body.style.overflow = "";
         currentProject = null;
         currentImageIndex = 0;
+        requestedImage = null;
     }
 
     // Update Carousel Image
-    function updateCarouselImage() {
+    async function updateCarouselImage() {
         if (!currentProject) return;
 
-        carouselImage.src = currentProject.images[currentImageIndex];
-        carouselImage.alt = `${currentProject.title} - ${imageLabel} ${currentImageIndex + 1}`;
+        imageWrapper.querySelector("img")?.remove();
+        carouselStatus.textContent = loadingLabel;
+        carouselStatus.hidden = false;
         imageCounter.textContent = `${currentImageIndex + 1} / ${currentProject.images.length}`;
 
-        // Update Active Thumbnails
         const thumbnails = thumbnailsContainer.querySelectorAll(".thumbnail");
         thumbnails.forEach((thumb, index) => {
             thumb.classList.toggle("active", index === currentImageIndex);
         });
+
+        const image = new Image();
+        requestedImage = image;
+        image.className = "carousel-image";
+        image.alt = `${currentProject.title} - ${imageLabel} ${currentImageIndex + 1}`;
+        image.src = currentProject.images[currentImageIndex];
+
+        try {
+            await image.decode();
+        } catch {
+            if (requestedImage === image) carouselStatus.textContent = errorLabel;
+            return;
+        }
+
+        // The gallery may have closed or selected another screenshot while decoding.
+        if (requestedImage !== image) return;
+
+        carouselStatus.hidden = true;
+        carouselStatus.textContent = "";
+        imageWrapper.append(image);
     }
 
     // Create Thumbnails
@@ -419,8 +449,12 @@ const projects = [
         thumbnailsContainer.innerHTML = "";
         currentProject.images.forEach((image, index) => {
             const thumbnail = document.createElement("button");
+            thumbnail.type = "button";
             thumbnail.className = "thumbnail";
-            thumbnail.innerHTML = `<img src="${image}" alt="${thumbnailLabel} ${index + 1}" width="50" />`;
+            const preview = new Image();
+            preview.src = image;
+            preview.alt = `${thumbnailLabel} ${index + 1}`;
+            thumbnail.append(preview);
             thumbnail.addEventListener("click", () => {
                 currentImageIndex = index;
                 updateCarouselImage();
@@ -731,6 +765,7 @@ const projects = [
 
     .carousel-container {
         flex: 1;
+        min-height: 0;
         padding: 1.5rem;
         display: flex;
         flex-direction: column;
@@ -746,24 +781,28 @@ const projects = [
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: 350px;
+        min-height: 0;
     }
 
     .image-wrapper {
+        position: absolute;
+        inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        height: 100%;
     }
 
-    .carousel-image {
-        width: 300px;
-        height: auto;
+    .carousel-status {
+        margin: 0 3.75rem;
+        color: #374151;
+        text-align: center;
+    }
+
+    .image-wrapper :global(.carousel-image) {
+        width: min(300px, 100%);
+        height: 100%;
         object-fit: contain;
         display: block;
-        margin: 0 auto;
-        max-height: 100%;
     }
 
     .carousel-nav {
@@ -815,16 +854,17 @@ const projects = [
     .thumbnails {
         display: flex;
         gap: 0.75rem;
-        justify-content: center;
-        flex-wrap: wrap;
-        padding: 1rem 0;
+        justify-content: safe center;
+        overflow-x: auto;
+        padding: 0.75rem;
         background: #f8fafc;
         border-radius: 8px;
-        min-height: 80px;
     }
 
-    .thumbnail {
+    .thumbnails :global(.thumbnail) {
+        flex: 0 0 auto;
         width: 50px;
+        aspect-ratio: 5 / 8;
         border: 3px solid #e2e8f0;
         border-radius: 8px;
         cursor: pointer;
@@ -834,22 +874,23 @@ const projects = [
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
-    .thumbnail:hover {
+    .thumbnails :global(.thumbnail:hover) {
         border-color: #6366f1;
         transform: scale(1.05);
         box-shadow: 0 4px 8px rgba(99, 102, 241, 0.2);
     }
 
-    .thumbnail.active {
+    .thumbnails :global(.thumbnail.active) {
         border-color: #6366f1;
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
         transform: scale(1.1);
     }
 
-    .thumbnail img {
+    .thumbnails :global(.thumbnail img) {
+        display: block;
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
     }
 
     /* Decorative Elements */
@@ -950,24 +991,8 @@ const projects = [
             right: 1rem;
         }
 
-        .carousel-main {
-            min-height: 280px;
-        }
-
-        .thumbnail {
-            width: 50px;
-            border-width: 2px;
-        }
-
         .thumbnails {
-            gap: 0.5rem;
-            padding: 0.75rem 0;
-            min-height: 30px;
-        }
-
-        .carousel-image {
-            width: 100%;
-            max-width: 300px;
+            gap: 0.625rem;
         }
     }
 </style>
